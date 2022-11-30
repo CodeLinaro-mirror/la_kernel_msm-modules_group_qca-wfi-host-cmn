@@ -295,10 +295,16 @@ nla_fail:
 /* For kernel version <= 4.20, driver needs to provide policy */
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 20, 0))
 #define VENDOR_NLA_POLICY_MAC_ADDR NLA_POLICY_ETH_ADDR
+#define VENDOR_NLA_POLICY_IPV4_ADDR NLA_POLICY_EXACT_LEN(QDF_IPV4_ADDR_SIZE)
+#define VENDOR_NLA_POLICY_IPV6_ADDR NLA_POLICY_EXACT_LEN(QDF_IPV6_ADDR_SIZE)
 #else
 #define VENDOR_NLA_POLICY_MAC_ADDR \
 	{.type = NLA_UNSPEC, .len = QDF_MAC_ADDR_SIZE}
 #define NLA_EXACT_LEN NLA_UNSPEC
+#define VENDOR_NLA_POLICY_IPV4_ADDR \
+	{.type = NLA_EXACT_LEN, .len = QDF_IPV4_ADDR_SIZE}
+#define VENDOR_NLA_POLICY_IPV6_ADDR \
+	{.type = NLA_EXACT_LEN, .len = QDF_IPV6_ADDR_SIZE}
 #endif /*End of (LINUX_VERSION_CODE <= KERNEL_VERSION(4, 20, 0) */
 
 #if defined(NBUF_MEMORY_DEBUG) && defined(NETLINK_BUF_TRACK)
@@ -442,6 +448,30 @@ static inline int
 wlan_cfg80211_nla_put_u64(struct sk_buff *skb, int attrtype, u64 value)
 {
 	return nla_put_u64_64bit(skb, attrtype, value, NL80211_ATTR_PAD);
+}
+#endif
+
+#if (defined(__ANDROID_COMMON_KERNEL__) && \
+		(LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0)) && \
+		(defined  IEEE80211_MLD_MAX_NUM_LINKS))
+#define CFG80211_SINGLE_NETDEV_MULTI_LINK_SUPPORT 1
+#endif
+
+#ifdef CFG80211_SINGLE_NETDEV_MULTI_LINK_SUPPORT
+static inline
+void wlan_cfg80211_ch_switch_notify(struct net_device *dev,
+				struct cfg80211_chan_def *chandef,
+				unsigned int link_id)
+{
+	cfg80211_ch_switch_notify(dev, chandef, link_id);
+}
+#else
+static inline
+void wlan_cfg80211_ch_switch_notify(struct net_device *dev,
+				struct cfg80211_chan_def *chandef,
+				unsigned int link_id)
+{
+	cfg80211_ch_switch_notify(dev, chandef);
 }
 #endif
 #endif
