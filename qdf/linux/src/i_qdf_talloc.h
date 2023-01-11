@@ -40,7 +40,7 @@
 
 #define __free(ptr) kfree(ptr)
 
-#define __alloc_size(ptr) ksize(ptr)
+#define __talloc_size(ptr) ksize(ptr)
 
 #endif /* __I_QDF_TALLOC_H */
 
