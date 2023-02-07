@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2017-2020 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2017-2021 The Linux Foundation. All rights reserved.
  *
  * Permission to use, copy, modify, and/or distribute this software for
  * any purpose with or without fee is hereby granted, provided that the
@@ -171,6 +171,7 @@ static inline void leftshift_onebit(const uint8_t *input, uint8_t *output)
 		overflow = (input[i] & 0x80) ? 1 : 0;
 	}
 }
+
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 4, 0))
 static void
 generate_subkey(struct crypto_aes_ctx *aes_ctx, uint8_t *k1, uint8_t *k2)
@@ -202,7 +203,8 @@ generate_subkey(struct crypto_aes_ctx *aes_ctx, uint8_t *k1, uint8_t *k2)
 	}
 }
 #else
-static void generate_subkey(struct crypto_cipher *tfm, uint8_t *k1, uint8_t *k2)
+static void
+generate_subkey(struct crypto_cipher *tfm, uint8_t *k1, uint8_t *k2)
 {
 	uint8_t l[AES_BLOCK_SIZE], tmp[AES_BLOCK_SIZE];
 	const uint8_t const_rb[AES_BLOCK_SIZE] = {
@@ -262,7 +264,6 @@ int qdf_crypto_aes_128_cmac(const uint8_t *key, const uint8_t *data,
 	/*
 	 * Calculate MIC and then copy
 	 */
-
 	ret = aes_expandkey(&aes_ctx, key, AES_KEYSIZE_128);
 	if (ret) {
 		qdf_err("aes_expandkey failed (%d)", ret);
@@ -374,6 +375,7 @@ int qdf_crypto_aes_128_cmac(const uint8_t *key, const uint8_t *data,
 	return 0;
 }
 #endif
+
 /**
  * set_desc_flags() - set flags variable in the shash_desc struct
  * @desc: pointer to shash_desc struct
