@@ -64,7 +64,7 @@ __qdf_zalloc_auto(const size_t size, const char *func, const uint16_t line)
 		return NULL;
 	}
 
-	qdf_mem_kmalloc_inc(__talloc_size(ptr));
+	qdf_mem_kmalloc_inc(__alloc_size(ptr));
 
 	return ptr;
 }
@@ -80,14 +80,14 @@ __qdf_zalloc_atomic(const size_t size, const char *func, const uint16_t line)
 		return NULL;
 	}
 
-	qdf_mem_kmalloc_inc(__talloc_size(ptr));
+	qdf_mem_kmalloc_inc(__alloc_size(ptr));
 
 	return ptr;
 }
 
 static void __qdf_free(const void *ptr)
 {
-	qdf_mem_kmalloc_dec(__talloc_size(ptr));
+	qdf_mem_kmalloc_dec(__alloc_size(ptr));
 
 	__free(ptr);
 }
